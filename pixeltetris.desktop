@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=PixelTetris
+Comment=Falling blocks
+Icon=pixeltetris
+Exec=/usr/bin/pixeltetris
+
+[X-Sailjail]
+Sandboxing=Disabled

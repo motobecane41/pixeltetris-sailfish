@@ -1,0 +1,22 @@
+cmake_minimum_required(VERSION 3.10)
+
+project(Pixeltetris VERSION 1.0 LANGUAGES CXX)
+
+set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_SOURCE_DIR}/cmake")
+
+find_package(SDL2 REQUIRED)
+find_package(Freetype REQUIRED)
+find_package(PNG REQUIRED)
+
+file(GLOB_RECURSE TARGET_SOURCES ${CMAKE_CURRENT_LIST_DIR}/src/*.cpp)
+
+if (WIN32)
+	string(REPLACE "/include/SDL2" "/include/" SDL2_PARENT_DIR ${SDL2_INCLUDE_DIR})
+	add_executable(Pixeltetris WIN32 ${TARGET_SOURCES})
+else()
+	add_executable(Pixeltetris ${TARGET_SOURCES})
+endif()
+
+
+target_include_directories(Pixeltetris PRIVATE ${SDL2_PARENT_DIR} ${SDL2_INCLUDE_DIR} ${SDL2_TTF_INCLUDE_DIRS} ${SDL2_IMAGE_INCLUDE_DIRS})
+target_link_libraries(Pixeltetris ${SDL2_LIBRARY} Freetype::Freetype PNG::PNG)
