@@ -1,6 +1,7 @@
 #include <algorithm>
 #include "sound.hpp"
 #include "gamestate.hpp"
+#include "arcade_sdl.h"
 
 #include <fstream>
 #include <cstdio>
@@ -256,30 +257,17 @@ void GameState::drawControls()
             reserveLabel.renderCentered(75,62);
             continue;
         }
-        SDL_Color color{47,67,103,255};
-        const char *glyph = nullptr;
-        switch (c.action) {
-            case Action::move_left: glyph = "0001000" "0011000" "0111111" "1111111" "0111111" "0011000" "0001000"; break;
-            case Action::move_right: glyph = "0001000" "0001100" "1111110" "1111111" "1111110" "0001100" "0001000"; break;
-            case Action::rotate:
-                color = {0,130,119,255};
-                glyph = "0011101" "0110111" "1100111" "1000000" "1100011" "0110110" "0011100";
-                break;
-            case Action::move_down:
-                color = {95,76,169,255};
-                glyph = "0011100" "0011100" "0011100" "1111111" "0111110" "0011100" "0001000";
-                break;
-            case Action::pause: glyph = "0000000" "0110110" "0110110" "0110110" "0110110" "0110110" "0000000"; break;
+        int icon;
+        switch(c.action) {
+            case Action::move_left: icon=ARC_LEFT; break;
+            case Action::move_right: icon=ARC_RIGHT; break;
+            case Action::rotate: icon=ARC_ROTATE; break;
+            case Action::move_down: icon=ARC_DOWN; break;
+            case Action::pause: icon=ARC_PAUSE; break;
             default: continue;
         }
-        tile(r,{25,34,57,255});
-        r.h -= 6;
-        if (c.pressed) r.y += 6;
-        tile(r,color);
-        int size = c.action == Action::pause ? 5 : 6;
-        for (int i=0; i<49; ++i)
-            if (glyph[i]=='1')
-                fill({r.x+(r.w-7*size)/2+i%7*size, r.y+(r.h-7*size)/2+i/7*size,size,size},{255,255,255,255});
+        const int radius=arcade_scaled(c.action==Action::pause ? 22 : 32);
+        arcade_draw_key(renderer,r.x+r.w/2,r.y+r.h/2,radius,icon,c.pressed,0);
     }
 }
 

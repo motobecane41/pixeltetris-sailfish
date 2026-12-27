@@ -1,4 +1,4 @@
-#include "arcade.h"
+#include "arcade_sdl.h"
 #include "renderer.hpp"
 
 #include <iostream> // For debugging
@@ -61,7 +61,7 @@ namespace {
 struct Region { SDL_Rect src, dst; };
 constexpr Region play[] = {
     {{234,0,176,360}, {80,116,200,412}},
-    {{16,22,208,80}, {8,6,150,58}},
+    {{16,22,208,80}, {66,6,128,58}},
     {{416,22,128,112}, {200,0,92,81}},
     {{554,22,70,80}, {296,6,56,64}},
     {{420,136,200,44}, {20,64,125,27}},
@@ -122,11 +122,18 @@ void Renderer::updateScreen ()
         SDL_RenderCopyEx(mSDLRenderer, scene, &region.src, &dst, angle, nullptr, SDL_FLIP_NONE);
     };
     if (portrait) visitRegions(layout,draw);
-    else draw({{0,0,640,360},{0,0,640,360}});
+    else if(layout==Layout::Play) {
+        // Leave the upper-left corner free without obscuring the reserve piece.
+        draw({{0,0,640,22},{0,0,640,22}});
+        draw({{16,22,208,80},{68,22,156,80}});
+        draw({{224,22,416,80},{224,22,416,80}});
+        draw({{0,102,640,258},{0,102,640,258}});
+    } else draw({{0,0,640,360},{0,0,640,360}});
+    arcade_draw_close(mSDLRenderer,view.w,view.h,view.rotate?(portrait?-1:1):0);
     SDL_RenderPresent(mSDLRenderer);
 }
 
-void Renderer::mapTouch(float u, float v, int &x, int &y)
+void Renderer::mapTouch(float u, float v, int &x, int &y, bool press)
 {
     View view(mSDLRenderer,portrait);
     if (view.rotate) {
@@ -134,17 +141,23 @@ void Renderer::mapTouch(float u, float v, int &x, int &y)
         if (portrait) u = 1-u;
         else v = 1-v;
     }
+    if (press && arcade_close_hit(view.w,view.h,u*view.w,v*view.h)) {
+        x=y=-1;
+        arcade_request_exit();
+        return;
+    }
     SDL_Point p{int((portrait?180:320)+(u-.5f)*view.w/view.scale),
                 int((portrait?320:180)+(v-.5f)*view.h/view.scale)};
     // Resolve enlarged, overlapping game buttons by distance to their centres.
     static const int scale=arcade_option("ARCADE_TARGET",100,100,175);
-    if (layout==Layout::Play && scale>100) {
+    if (layout==Layout::Play) {
         int best=-1;
         for (const auto &region : play) {
             if (region.src.y != 184) continue;
             const auto &r=portrait ? region.dst : region.src;
             const int dx=p.x-r.x-r.w/2, dy=p.y-r.y-r.h/2;
-            if (std::abs(dx)*200>scale*r.w || std::abs(dy)*200>scale*r.h) continue;
+            const int radius=arcade_scaled(32)*scale/100;
+            if (std::abs(dx)*region.src.w>radius*r.w || std::abs(dy)*region.src.h>radius*r.h) continue;
             int distance=dx*dx+dy*dy;
             if (best>=0 && distance>=best) continue;
             best=distance;
@@ -153,7 +166,12 @@ void Renderer::mapTouch(float u, float v, int &x, int &y)
         }
         if (best>=0) return;
     }
-    if (!portrait) { x=p.x; y=p.y; return; }
+    if (!portrait) {
+        x=p.x; y=p.y;
+        if (layout==Layout::Play && y>=22 && y<102 && x<224)
+            x=x<68 ? -1 : 16+(x-68)*208/156;
+        return;
+    }
     x=y=-1;
     visitRegions(layout,[&](Region r) {
         if (!SDL_PointInRect(&p,&r.dst)) return;

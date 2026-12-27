@@ -24,7 +24,7 @@ public:
     bool portrait = true;
     void updateScreen ();
     SDL_Texture *scene = nullptr;
-    void mapTouch(float u, float v, int &x, int &y);
+    void mapTouch(float u, float v, int &x, int &y, bool press=true);
     SDL_Renderer *mSDLRenderer = nullptr;
 
     TTF_Font *mediumFont;

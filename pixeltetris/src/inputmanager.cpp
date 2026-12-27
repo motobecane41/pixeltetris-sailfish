@@ -48,7 +48,7 @@ bool InputManager::pollAction ()
             action = Action::tap;
         } else if (event.type == SDL_FINGERUP) {
             pointer = event.tfinger.fingerId;
-            Game::getInstance()->mRenderer->mapTouch(event.tfinger.x, event.tfinger.y, x, y);
+            Game::getInstance()->mRenderer->mapTouch(event.tfinger.x, event.tfinger.y, x, y, false);
             action = Action::release;
         } else if (event.type == SDL_MOUSEBUTTONUP && event.button.which != SDL_TOUCH_MOUSEID) {
             pointer = 0;
