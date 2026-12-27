@@ -1,6 +1,6 @@
 Name: pixeltetris
 Version: 1.0
-Release: 8
+Release: 9
 Summary: PixelTetris for Sailfish OS
 License: MIT and OFL
 URL: https://github.com/mvlassis/pixeltetris
